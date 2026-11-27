@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: viva-gen
+    runtime: node
+    plan: free
+    buildCommand: npm install && npx playwright install --with-deps chromium
+    startCommand: npm start
+    healthCheckPath: /api/models
+    envVars:
+      - key: NODE_VERSION
+        value: 20.18.0
+      - key: DATA_DIR
+        value: /data
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: VIVAGO_EMAIL
+        sync: false
+      - key: VIVAGO_PASSWORD
+        sync: false
+      - key: PEAK_API_KEY
+        sync: false
+      - key: PROXY
+        sync: false
+    disk:
+      name: viva-gen-data
+      mountPath: /data
+      sizeGB: 5

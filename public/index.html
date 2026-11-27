@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIVA GEN — генератор видео</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">◆</span> VIVA<span class="brand-thin">GEN</span>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-view="gen">Генерация</button>
+    <button class="tab" data-view="history">История</button>
+    <button class="tab" data-view="keys">API-ключи</button>
+  </nav>
+  <div class="topbar-right">
+    <div class="status-pill" id="statusPill" title="Состояние аккаунта vivago">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">проверяю…</span>
+    </div>
+    <button class="icon-btn" id="settingsBtn" title="Настройки">⚙</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= ГЕНЕРАЦИЯ ================= -->
+<section class="view active" id="view-gen">
+
+  <div class="section">
+    <div class="section-head"><h2>1. Модель</h2></div>
+    <div class="model-grid" id="modelGrid"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h2>2. Параметры</h2></div>
+    <div class="params-row">
+      <label class="field">
+        <span>Длительность</span>
+        <select id="durationSel"></select>
+      </label>
+      <label class="field">
+        <span>Соотношение сторон</span>
+        <select id="ratioSel"></select>
+      </label>
+      <label class="field">
+        <span>Качество</span>
+        <select id="qualitySel"></select>
+      </label>
+      <div class="field field-info">
+        <span>Лимиты модели</span>
+        <div class="limits" id="limitsInfo">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <h2>3. Референсы</h2>
+      <span class="hint" id="refsHint"></span>
+    </div>
+    <div class="dropzone" id="dropzone">
+      <input type="file" id="refsInput" multiple hidden>
+      <div class="dropzone-inner">
+        <div class="dropzone-icon">⇪</div>
+        <div>перетащи файлы или <a href="#" id="pickLink">выбери</a></div>
+        <div class="hint" id="dropHint"></div>
+      </div>
+    </div>
+    <div class="refs-list" id="refsList"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h2>4. Промпт</h2></div>
+    <textarea id="promptInput" rows="4" placeholder="опиши видео, которое хочешь получить…"></textarea>
+  </div>
+
+  <div class="generate-row">
+    <button class="btn-primary" id="generateBtn">Сгенерировать</button>
+    <span class="hint" id="queueHint"></span>
+  </div>
+
+  <div class="progress-panel" id="progressPanel" hidden>
+    <div class="progress-head">
+      <span class="job-model" id="progModel"></span>
+      <span class="job-status" id="progStatus"></span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    <div class="progress-msg" id="progMsg"></div>
+    <div class="progress-actions" id="progActions"></div>
+    <video id="progVideo" controls hidden></video>
+  </div>
+
+</section>
+
+<!-- ================= ИСТОРИЯ ================= -->
+<section class="view" id="view-history">
+  <div class="section">
+    <div class="section-head">
+      <h2>История генераций</h2>
+      <button class="btn-ghost" id="refreshHistory">обновить</button>
+    </div>
+    <div class="jobs-list" id="jobsList"><div class="empty">пока пусто</div></div>
+  </div>
+</section>
+
+<!-- ================= API КЛЮЧИ ================= -->
+<section class="view" id="view-keys">
+  <div class="section">
+    <div class="section-head"><h2>Ключи для внешних приложений</h2></div>
+    <p class="hint">
+      Внешняя программа шлёт запросы с заголовком <code>X-API-Key: vg_…</code> —
+      те же эндпоинты: <code>POST /api/generate</code>, <code>GET /api/jobs</code>, <code>GET /api/jobs/:id/video</code>.
+    </p>
+    <div class="key-create">
+      <input type="text" id="keyName" placeholder="название (например, телеграм-бот)">
+      <button class="btn-primary" id="createKeyBtn">Создать ключ</button>
+    </div>
+    <div class="key-new" id="keyNew" hidden></div>
+    <div class="keys-list" id="keysList"></div>
+  </div>
+</section>
+
+</main>
+
+<!-- настройки / токен админа -->
+<div class="modal" id="settingsModal" hidden>
+  <div class="modal-box">
+    <h3>Настройки</h3>
+    <label class="field">
+      <span>Токен админа (ADMIN_TOKEN)</span>
+      <input type="password" id="adminTokenInput" placeholder="вставь токен">
+    </label>
+    <p class="hint">Нужен, если на сервере задан ADMIN_TOKEN. Сохраняется в этом браузере.</p>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="closeSettings">Закрыть</button>
+      <button class="btn-primary" id="saveSettings">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ввод кода с почты для входа в vivago -->
+<div class="modal" id="loginModal" hidden>
+  <div class="modal-box">
+    <h3>Вход в vivago</h3>
+    <p class="hint">
+      Сервис запросил код с почты <b id="loginMail">аккаунта</b>.
+      Открой почту, возьми код и введи его — это единственный раз, дальше вход сохранится навсегда.
+    </p>
+    <label class="field">
+      <span>Код с почты</span>
+      <input type="text" id="loginCode" placeholder="код из письма" autocomplete="one-time-code">
+    </label>
+    <div class="modal-actions">
+      <button class="btn-primary" id="sendCodeBtn">Войти</button>
+    </div>
+    <div class="hint" id="loginCodeStatus" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

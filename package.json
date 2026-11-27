@@ -1,0 +1,18 @@
+{
+  "name": "viva-gen",
+  "version": "1.0.0",
+  "description": "Генератор видео/фото на моделях через vivago r1 client",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node src/index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^2.0.0",
+    "playwright": "^1.49.0"
+  }
+}
